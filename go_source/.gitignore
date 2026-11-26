@@ -1,0 +1,22 @@
+# 编译产物
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Go 工作区
+vendor/
+*.test
+coverage.out
+
+# 项目运行时
+runtime/
+bin/
+.idea/
+.vscode/
+.DS_Store
+
+# 环境与密钥
+.env
+.env.local

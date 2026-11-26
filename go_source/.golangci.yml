@@ -1,0 +1,42 @@
+run:
+  timeout: 5m
+  tests: false
+
+linters:
+  enable:
+    - errcheck        # 检查错误返回值是否被忽略
+    - govet           # 官方静态检查
+    - staticcheck     # 静态分析，发现代码缺陷
+    - unused          # 检查未使用的代码
+    - goimports       # import 排序与规范
+    - gofmt           # 格式化检查
+    - gosec           # 安全扫描（硬编码凭证、弱加密等）
+    - revive          # 代码风格复核
+  disable:
+    - lll             # 禁行长度限制（项目允许长行，如 SQL 字符串）
+    - gochecknoglobals
+
+linters-settings:
+  gosec:
+    # 禁用过于严格的检查，避免误报业务常量
+    excludes:
+      - G101    # 硬编码凭证（我们要求密钥走环境变量，但示例/测试可能有，逐条审查）
+      - G404    # 弱随机数
+
+  goimports:
+    local-prefixes: go_source
+
+  revive:
+    rules:
+      - name: exported-comment
+        severity: warning
+
+issues:
+  exclude-rules:
+    # gosec G101 在测试/示例中可能出现字符串凭证，单独放宽
+    - linters:
+        - gosec
+      text: "G101"
+
+output:
+  print-linter-name: true

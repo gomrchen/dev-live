@@ -1,0 +1,28 @@
+server:
+  address: :8000
+  port: 8000
+  mode: dev
+  gfServerLogPath: ./runtime/log
+  gfServerLogLevel: all
+  # 自动生成 OpenAPI 3 文档与 Swagger UI（从 api/v1 结构体推导）
+  openapiPath: /api/openapi.json
+  swaggerPath: /swagger
+
+# 数据库配置（根因修复：此前缺失 database 节点导致所有 DB 接口返回 500 "Missing Configuration"）
+# 本地开发默认使用 SQLite 文件库，无需外部 MySQL 即可联调。
+# 生产环境切回 MySQL：将 type 改为 mysql，并填写 host/port/name/user/pass（或用环境变量注入）。
+database:
+  default:
+    type: sqlite
+    name: ./runtime/live.db
+    prefix: fa_
+    debug: true
+    # MySQL 参考（生产）：
+    # type: mysql
+    # host: 127.0.0.1
+    # port: 3306
+    # name: live
+    # user: live
+    # pass: replace_with_local_password
+    # charset: utf8mb4
+

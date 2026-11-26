@@ -1,0 +1,78 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS:?DB_ROOT_PASS is required}
+      MYSQL_DATABASE: ${DB_NAME:-live}
+      MYSQL_USER: ${DB_USER:-live}
+      MYSQL_PASSWORD: ${DB_PASS:?DB_PASS is required}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${DB_ROOT_PASS}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: .
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      APP_ENV: production
+      SERVER_ADDRESS: ":8000"
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_NAME: ${DB_NAME:-live}
+      DB_USER: ${DB_USER:-live}
+      DB_PASS: ${DB_PASS:?DB_PASS is required}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      PAY_SIGN_KEY: ${PAY_SIGN_KEY:?PAY_SIGN_KEY is required}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is required}
+      SMS_PROVIDER: ${SMS_PROVIDER:-aliyun}
+      TX_PUSH_DOMAIN: ${TX_PUSH_DOMAIN:?TX_PUSH_DOMAIN is required}
+      TX_PLAY_DOMAIN: ${TX_PLAY_DOMAIN:?TX_PLAY_DOMAIN is required}
+      TX_PUSH_KEY: ${TX_PUSH_KEY:?TX_PUSH_KEY is required}
+      CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:?CORS_ALLOW_ORIGINS is required}
+      IP_BLACKLIST: ${IP_BLACKLIST:-}
+      WS_BUS: redis
+      WS_BUS_CHANNEL: live:ws:broadcast
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+
+  admin-web:
+    build: ./admin-web
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+  redis_data:

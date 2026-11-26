@@ -1,0 +1,45 @@
+# 操作系统
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Go
+vendor/
+runtime/
+*.db
+*.test
+*.exe
+runtime/log/
+
+# Node / Vite / admin-web
+node_modules/
+dist/
+dist-ssr/
+*.local
+.env
+*.log
+
+# Go 项目下的 admin-web 构建产物与运行时
+go_source/admin-web/dist/
+go_source/admin-web/node_modules/
+go_source/admin-web/.env
+go_source/runtime/
+go_source/*.db
+go_source/runtime/log/
+
+# Git
+.git/
+
+# 本工作区中的大体积/二进制目录（不纳入本仓库）
+_archive/
+client/
+live/
+*.apk
+*.ipa
+*.zip
